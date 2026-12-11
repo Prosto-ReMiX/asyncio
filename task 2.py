@@ -23,6 +23,7 @@ async def main():
     task1.cancel()
     task2.cancel()
     task3.cancel()
+    await asyncio.gather(task1, task2, task3, return_exceptions=True)
 
 if __name__ == '__main__':
     asyncio.run(main())

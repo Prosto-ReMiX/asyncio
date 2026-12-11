@@ -1,7 +1,6 @@
 import asyncio
 import random
 
-
 async def producer(list_messages,queue):
     for i in range(50):
         await queue.put(list_messages[i])
