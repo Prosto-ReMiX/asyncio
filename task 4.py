@@ -8,13 +8,14 @@ async def producer(list_messages,queue):
 async def consumer(number, queue):
     while True:
         item = await queue.get()
-        if item is None:
+        try:
+            if item is None:
+                break
+            # код дальнейшей обработки item
+            await asyncio.sleep(random.randint(1, 10))
+            print(f'Принято сообщение: "{item}", получил consumer: {number}')
+        finally:
             queue.task_done()
-            break
-        # код дальнейшей обработки item
-        await asyncio.sleep(random.randint(1, 10))
-        print(f'Принято сообщение: "{item}", получил consumer: {number}')
-        queue.task_done()
 
 async def main():
     queue = asyncio.Queue(5)
@@ -24,13 +25,16 @@ async def main():
         "Получение данных..."
     ]
     messages = [random.choice(sample_messages) for _ in range(50)]
-    asyncio.create_task(consumer(1, queue)),
-    asyncio.create_task(consumer(2, queue)),
-    asyncio.create_task(consumer(3, queue)),
+    consumers = [
+        asyncio.create_task(consumer(1, queue)),
+        asyncio.create_task(consumer(2, queue)),
+        asyncio.create_task(consumer(3, queue))
+    ]
     await producer(messages,queue)
     for _ in range(3):
         await queue.put(None)
     await queue.join()
+    await asyncio.gather(*consumers)
 
 if __name__ == '__main__':
     asyncio.run(main())
