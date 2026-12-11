@@ -25,18 +25,13 @@ async def main():
         "Получение данных..."
     ]
     messages = [random.choice(sample_messages) for _ in range(50)]
-    consumers = [
-        asyncio.create_task(consumer(1, queue)),
-        asyncio.create_task(consumer(2, queue)),
-        asyncio.create_task(consumer(3, queue)),
-    ]
+    asyncio.create_task(consumer(1, queue)),
+    asyncio.create_task(consumer(2, queue)),
+    asyncio.create_task(consumer(3, queue)),
     await producer(messages,queue)
     for _ in range(3):
         await queue.put(None)
     await queue.join()
-    for consumer_f in consumers:
-        consumer_f.cancel()
-    await asyncio.gather(*consumers, return_exceptions=True)
 
 if __name__ == '__main__':
     asyncio.run(main())
