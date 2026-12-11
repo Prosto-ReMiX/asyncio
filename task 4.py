@@ -13,6 +13,7 @@ async def consumer(number, queue):
         # код дальнейшей обработки item
         await asyncio.sleep(random.randint(1, 10))
         print(f'Принято сообщение: "{item}", получил consumer: {number}')
+        queue.task_done()
 
 async def main():
     queue = asyncio.Queue()
@@ -31,6 +32,7 @@ async def main():
     for _ in range(3):
         await queue.put(None)
     await asyncio.gather(*consumers)
+    await queue.join()
 
 if __name__ == '__main__':
     asyncio.run(main())
